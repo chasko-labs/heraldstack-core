@@ -7,7 +7,7 @@ owner: "poltergeist-stratia-aws-infra"
 cross_links:
   - chasko-labs/heraldstack-core (current)
   - heraldstack/heraldstack-nova-forge (pending creation)
-  - splintercells-deep-agents-cli (URL TBD)
+  - chasko-labs/langchain-heraldstack (agent invocation layer; bench runtime in chasko-labs/bryanchasko-bench)
 ---
 
 > **DRAFT** — This document is not final. Two things unblock promotion to APPROVED:
@@ -34,7 +34,7 @@ cross_links:
 
 `heraldstack-nova-forge` is the AWS infrastructure repository for heraldstack. It owns all CDK-managed cloud resources in AWS account **946179428633** — VPC topology, stateful data stores, compute workloads, observability plumbing. Single source of truth for IaC in the heraldstack AWS footprint.
 
-**Relationship to splintercells-deep-agents-cli:** nova-forge provisions the AWS substrate that splintercells agents consume at runtime — IAM roles, SSM parameters, ECS task definitions, Lambda ARNs. The CLI is the invocation layer; nova-forge is the ground it runs on. Cross-link URL is TBD pending `BryanChasko/haunting-kiro-cli#443` (see §10).
+**Relationship to langchain-heraldstack:** nova-forge provisions the AWS substrate that heraldstack agents consume at runtime — IAM roles, SSM parameters, ECS task definitions, Lambda ARNs. The CLI is the invocation layer; nova-forge is the ground it runs on. Cross-link URL settled by the 2026-12-16 split (see §9); the dependency contract itself still tracks under `BryanChasko/haunting-kiro-cli#443` (see §10). The former splintercells-deep-agents-cli slug was retired in that split; the bench runtime half lives in chasko-labs/bryanchasko-bench.
 
 **Scope boundary:** nova-forge does not manage Bedrock model configuration (owned by `poltergeist-stratia-bedrock-arch`) or agent governance rules (owned by `haunting-kiro-cli`). It manages the AWS resources those layers depend on.
 
@@ -544,17 +544,17 @@ Idempotent. CDK's `terminationProtection: true` handles this automatically — t
 
 ## 9. Cross-Links
 
-### splintercells-deep-agents-cli
+### langchain-heraldstack
 
-URL: TBD per `BryanChasko/haunting-kiro-cli#443`
+URL: https://github.com/chasko-labs/langchain-heraldstack (bench runtime: https://github.com/chasko-labs/bryanchasko-bench)
 
-splintercells-deep-agents-cli is the agent invocation layer consuming AWS resources provisioned by nova-forge:
+langchain-heraldstack is the agent invocation layer consuming AWS resources provisioned by nova-forge:
 
 - IAM roles for agent execution (NovaForgeComputeStack)
 - SSM parameters for runtime configuration (NovaForgeDataStack)
 - ECS task definitions for long-running agent workloads (NovaForgeComputeStack)
 
-When `BryanChasko/haunting-kiro-cli#443` closes, substitute the real GitHub URL here and in `docs/architecture.md`.
+The former splintercells-deep-agents-cli slug was retired 2026-12-16 when the tree split into langchain-heraldstack (invocation layer) and bryanchasko-bench (bench runtime); URLs above are the settled homes. The nova-forge ↔ CLI dependency contract remains tracked by `BryanChasko/haunting-kiro-cli#443` until that issue closes.
 
 ### haunting-kiro-cli
 
@@ -579,13 +579,13 @@ BryanChasko/haunting-kiro-cli#445 closes
 
 > **Note:** Issue filing aborted — `gh` could not reach `heraldstack/haunting-kiro-cli` (auth/access failure). All entries below are unfiled placeholders. Re-dispatch `file_issues` stage after resolving org access.
 
-| Key                                 | Repo Target       | Description                                                                                                                                                   | Unblocks                                                                                       |
-| ----------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `BryanChasko/haunting-kiro-cli#443` | haunting-kiro-cli | Establish canonical GitHub URL for `splintercells-deep-agents-cli`; document nova-forge ↔ CLI dependency contract                                             | Cross-link URLs in §1 and §9 finalized                                                         |
-| `chasko-labs/heraldstack-core#77`   | haunting-kiro-cli | Dispatch to `poltergeist-lyra-aws-identity`: decide IAM Roles Anywhere (X.509) vs OIDC for Woodpecker CI credentials in 946179428633                          | §7 pipeline secrets finalized; CI credential setup proceeds                                    |
-| `BryanChasko/haunting-kiro-cli#445` | haunting-kiro-cli | PR to capability-matrix: add `ts` to `allowed_file_types`, add `heraldstack-nova-forge` to `allowed_repos`, correct model drift, add CDK-TS line to DUTIES.md | `poltergeist-stratia-aws-infra` gains authorized write surface; first CDK-TS dispatch proceeds |
-| `ISSUE_NOVA_FORGE_BOOTSTRAP`        | haunting-kiro-cli | Track CDK bootstrap execution for 946179428633/us-east-1 — confirm toolkit stack exists, staging bucket accessible from CI role                               | §8 Step 1 marked complete; stack deploys proceed                                               |
-| `ISSUE_NOVA_FORGE_STEERING`         | heraldstack-core  | Initialize `heraldstack-nova-forge/.kiro/steering/` with CDK-TS repo-type steering                                                                            | typeverify passes for nova-forge; pre-dispatch checklist cleared                               |
+| Key                                 | Repo Target       | Description                                                                                                                                                                 | Unblocks                                                                                       |
+| ----------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `BryanChasko/haunting-kiro-cli#443` | haunting-kiro-cli | Canonical GitHub URL settled 2026-12-16: `chasko-labs/langchain-heraldstack` (bench runtime `chasko-labs/bryanchasko-bench`); document nova-forge ↔ CLI dependency contract | Cross-link URLs in §1 and §9 finalized                                                         |
+| `chasko-labs/heraldstack-core#77`   | haunting-kiro-cli | Dispatch to `poltergeist-lyra-aws-identity`: decide IAM Roles Anywhere (X.509) vs OIDC for Woodpecker CI credentials in 946179428633                                        | §7 pipeline secrets finalized; CI credential setup proceeds                                    |
+| `BryanChasko/haunting-kiro-cli#445` | haunting-kiro-cli | PR to capability-matrix: add `ts` to `allowed_file_types`, add `heraldstack-nova-forge` to `allowed_repos`, correct model drift, add CDK-TS line to DUTIES.md               | `poltergeist-stratia-aws-infra` gains authorized write surface; first CDK-TS dispatch proceeds |
+| `ISSUE_NOVA_FORGE_BOOTSTRAP`        | haunting-kiro-cli | Track CDK bootstrap execution for 946179428633/us-east-1 — confirm toolkit stack exists, staging bucket accessible from CI role                                             | §8 Step 1 marked complete; stack deploys proceed                                               |
+| `ISSUE_NOVA_FORGE_STEERING`         | heraldstack-core  | Initialize `heraldstack-nova-forge/.kiro/steering/` with CDK-TS repo-type steering                                                                                          | typeverify passes for nova-forge; pre-dispatch checklist cleared                               |
 
 ---
 
